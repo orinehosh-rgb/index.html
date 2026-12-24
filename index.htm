@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>יומן ומשחק</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      color: #f8fafc;
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 30%, #4c1d95 60%, #831843 100%);
+      background-size: 200% 200%;
+      animation: bgShift 14s ease infinite;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    @keyframes bgShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* בועות אור רכות ברקע */
+    .bg-orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.45;
+      z-index: 0;
+      pointer-events: none;
+      animation: floatOrb 12s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 320px;
+      height: 320px;
+      background: #f472b6;
+      top: -80px;
+      right: -60px;
+    }
+    .orb-2 {
+      width: 380px;
+      height: 380px;
+      background: #38bdf8;
+      bottom: -110px;
+      left: -90px;
+      animation-duration: 16s;
+    }
+    .orb-3 {
+      width: 260px;
+      height: 260px;
+      background: #a78bfa;
+      top: 40%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      animation-duration: 18s;
+    }
+
+    @keyframes floatOrb {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(25px, -30px) scale(1.1); }
+    }
+
+    .top-bar {
+      position: fixed;
+      top: 16px;
+      left: 16px;
+      z-index: 20;
+    }
+
+    .pw-btn {
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 12px;
+      padding: 8px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .pw-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+      transform: translateY(-1px);
+    }
+
+    .box {
+      position: relative;
+      z-index: 1;
+      max-width: 840px;
+      margin: 62px auto 30px;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-radius: 24px;
+      padding: 26px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+
+    .counters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .counter-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 18px;
+      padding: 18px;
+      text-align: center;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .counter-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+    .counter-card.warn {
+      border-color: #fb7185;
+      background: rgba(159, 18, 57, 0.28);
+      box-shadow: 0 0 20px rgba(251, 113, 133, 0.3);
+    }
+
+    .counter-title {
+      font-weight: 700;
+      font-size: 1rem;
+      line-height: 1.4;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f1f5f9;
+    }
+
+    .counter-val {
+      font-size: 2rem;
+      font-weight: 800;
+      margin: 12px 0;
+      color: #7dd3fc;
+      text-shadow: 0 2px 12px rgba(125, 211, 252, 0.35);
+    }
+    .counter-card.warn .counter-val {
+      color: #fda4af;
+      text-shadow: 0 2px 12px rgba(253, 164, 175, 0.45);
+    }
+
+    .counter-btns {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    .pm-btn {
+      width: 50px;
+      height: 44px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 1.4rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .pm-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.24);
+      transform: scale(1.05);
+    }
+    .pm-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    .pm-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .warn-text {
+      margin-top: 10px;
+      color: #fda4af;
+      font-weight: 700;
+      font-size: 0.92rem;
+      min-height: 22px;
+    }
+
+    label {
+      display: block;
+      margin-top: 16px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: #f8fafc;
+    }
+
+    textarea, input {
+      width: 100%;
+      margin-top: 8px;
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(15, 23, 42, 0.55);
+      color: #ffffff;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    textarea::placeholder, input::placeholder {
+      color: rgba(226, 232, 240, 0.55);
+    }
+    textarea:focus, input:focus {
+      border-color: #f472b6;
+      box-shadow: 0 0 0 3px rgba(244, 114, 182, 0.25);
+    }
+
+    button.primary {
+      width: 100%;
+      margin-top: 22px;
+      padding: 14px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(90deg, #34d399, #22c55e);
+      color: #052e16;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(34, 197, 94, 0.3);
+      transition: transform 0.15s ease, filter 0.2s ease;
+    }
+    button.primary:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .msg {
+      margin-top: 12px;
+      color: #86efac;
+      font-weight: 700;
+      text-align: center;
+      min-height: 24px;
+    }
+
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0; }
+    .toolbar button {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-green { background: #34d399; color: #052e16; }
+    .btn-blue { background: #7dd3fc; color: #082f49; }
+    .btn-red { background: #fb7185; color: #4c0519; }
+
+    .card {
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .muted { color: #cbd5e1; font-size: 0.9rem; }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 340px;
+      background: rgba(30, 27, 75, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+    .modal-actions { display: flex; gap: 10px; margin-top: 14px; }
+    .modal-actions button {
+      flex: 1;
+      padding: 10px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ok-btn { background: #34d399; color: #052e16; }
+    .cancel-btn { background: rgba(255, 255, 255, 0.16); color: #ffffff; }
+    .err { color: #fda4af; font-size: 0.9rem; margin-top: 8px; min-height: 20px; }
+  </style>
+</head>
+<body>
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+
+  <div class="top-bar">
+    <button class="pw-btn" type="button" onclick="openModal()">סיסמה</button>
+  </div>
+
+  <div class="box" id="playerView">
+    <div class="counters-grid">
+      <div class="counter-card" id="peCard">
+        <div class="counter-title">כמות הפעמים פ.ע.</div>
+        <div class="counter-val" id="peVal">0/20</div>
+        <div class="counter-btns">
+          <button class="pm-btn" id="pePlus" type="button" onclick="changeCounter('pe', 1)">+</button>
+          <button class="pm-btn" type="button" onclick="changeCounter('pe', -1)">-</button>
+        </div>
+        <div class="warn-text" id="peWarn"></div>
+      </div>
+
+      <div class="counter-card">
+        <div class="counter-title">כמות הפעמים דברים טובים שקרה לי היום.</div>
+        <div class="counter-val" id="goodVal">0</div>
+        <div class="counter-btns">
+          <button class="pm-btn" type="button" onclick="changeCounter('good', 1)">+</button>
+          <button class="pm-btn" type="button" onclick="changeCounter('good', -1)">-</button>
+        </div>
+      </div>
+
+      <div class="counter-card">
+        <div class="counter-title">דברים רעים שקרה לי השבוע</div>
+        <div class="counter-val" id="badVal">0</div>
+        <div class="counter-btns">
+          <button class="pm-btn" type="button" onclick="changeCounter('bad', 1)">+</button>
+          <button class="pm-btn" type="button" onclick="changeCounter('bad', -1)">-</button>
+        </div>
+      </div>
+    </div>
+
+    <label for="todayThings">דברים שקרו לי היום</label>
+    <textarea id="todayThings" rows="4" placeholder="הוסף גוף טקסט"></textarea>
+
+    <label for="ventThings">דברים שאני רוצה לפרוק</label>
+    <textarea id="ventThings" rows="4" placeholder="הוסף גוף טקסט"></textarea>
+
+    <button class="primary" type="button" onclick="saveEntry()">שמור</button>
+    <div class="msg" id="msg"></div>
+  </div>
+
+  <div class="box" id="adminView" style="display:none;">
+    <h1>ניהול משחק - Admin</h1>
+    <div class="toolbar">
+      <button class="btn-blue" type="button" onclick="showPlayer()">חזרה למשחק הרגיל</button>
+      <button class="btn-red" type="button" onclick="clearEntries()">מחק רשומות</button>
+      <button class="btn-green" type="button" onclick="logoutAdmin()">יציאה מניהול</button>
+    </div>
+    <div id="entriesList"></div>
+  </div>
+
+  <div class="modal-backdrop" id="pwModal">
+    <div class="modal">
+      <h3 style="margin:0 0 8px;">כניסת מנהל</h3>
+      <input type="password" id="pwInput" placeholder="הכנס סיסמה" autocomplete="off" />
+      <div class="err" id="pwErr"></div>
+      <div class="modal-actions">
+        <button class="ok-btn" type="button" onclick="checkPw()">כניסה</button>
+        <button class="cancel-btn" type="button" onclick="closeModal()">ביטול</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_PASS = "1121ori";
+    const PE_MAX = 20;
+    const counters = { pe: 0, good: 0, bad: 0 };
+
+    function renderCounters() {
+      const atMax = counters.pe >= PE_MAX;
+      document.getElementById("peVal").textContent = `${counters.pe}/${PE_MAX}`;
+      document.getElementById("goodVal").textContent = counters.good;
+      document.getElementById("badVal").textContent = counters.bad;
+
+      document.getElementById("pePlus").disabled = atMax;
+      document.getElementById("peCard").classList.toggle("warn", atMax);
+      document.getElementById("peWarn").textContent = atMax
+        ? "⚠️ הגעת למגבלה של 20 — אי אפשר לעשות יותר"
+        : "";
+    }
+
+    function changeCounter(key, delta) {
+      if (key === "pe") {
+        if (delta > 0 && counters.pe >= PE_MAX) {
+          renderCounters();
+          return;
+        }
+        counters.pe = Math.max(0, Math.min(PE_MAX, counters.pe + delta));
+      } else {
+        counters[key] = Math.max(0, counters[key] + delta);
+      }
+      renderCounters();
+    }
+    renderCounters();
+
+    function saveEntry() {
+      const entries = JSON.parse(localStorage.getItem("game_entries") || "[]");
+      entries.unshift({
+        date: new Date().toLocaleString("he-IL"),
+        pe: `${counters.pe}/${PE_MAX}`,
+        good: counters.good,
+        bad: counters.bad,
+        todayThings: document.getElementById("todayThings").value.trim(),
+        ventThings: document.getElementById("ventThings").value.trim()
+      });
+      localStorage.setItem("game_entries", JSON.stringify(entries));
+      document.getElementById("msg").textContent = "נשמר בהצלחה!";
+    }
+
+    function openModal() {
+      document.getElementById("pwErr").textContent = "";
+      document.getElementById("pwInput").value = "";
+      document.getElementById("pwModal").classList.add("open");
+      setTimeout(() => document.getElementById("pwInput").focus(), 50);
+    }
+
+    function closeModal() {
+      document.getElementById("pwModal").classList.remove("open");
+    }
+
+    function checkPw() {
+      const val = document.getElementById("pwInput").value;
+      if (val === ADMIN_PASS) {
+        sessionStorage.setItem("admin_auth", "1");
+        closeModal();
+        showAdmin();
+      } else {
+        document.getElementById("pwErr").textContent = "סיסמה שגויה";
+      }
+    }
+
+    function showAdmin() {
+      document.getElementById("playerView").style.display = "none";
+      document.getElementById("adminView").style.display = "block";
+      renderEntries();
+    }
+
+    function showPlayer() {
+      document.getElementById("adminView").style.display = "none";
+      document.getElementById("playerView").style.display = "block";
+    }
+
+    function logoutAdmin() {
+      sessionStorage.removeItem("admin_auth");
+      showPlayer();
+    }
+
+    function renderEntries() {
+      const entries = JSON.parse(localStorage.getItem("game_entries") || "[]");
+      const wrap = document.getElementById("entriesList");
+      if (!entries.length) {
+        wrap.innerHTML = '<div class="card muted">אין עדיין רשומות שמורות בדפדפן הזה.</div>';
+        return;
+      }
+      wrap.innerHTML = entries.map(e => `
+        <div class="card">
+          <div class="muted">${e.date} | פ.ע: ${e.pe} | טובים: ${e.good} | רעים: ${e.bad}</div>
+          <p><strong>דברים שקרו לי היום:</strong> ${e.todayThings || "-"}</p>
+          <p><strong>דברים שאני רוצה לפרוק:</strong> ${e.ventThings || "-"}</p>
+        </div>
+      `).join("");
+    }
+
+    function clearEntries() {
+      localStorage.removeItem("game_entries");
+      renderEntries();
+    }
+
+    document.getElementById("pwInput").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") checkPw();
+    });
+
+    if (sessionStorage.getItem("admin_auth") === "1") {
+      showAdmin();
+    }
+  </script>
+</body>
+</html>
